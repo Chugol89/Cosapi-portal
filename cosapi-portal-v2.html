@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Mi Portal — Cosapi Inmobiliaria</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --blue: #0099D6;
+  --blue-dark: #006B9F;
+  --blue-light: #E8F6FD;
+  --text: #1A2332;
+  --muted: #6B7A8D;
+  --border: #E2EAF0;
+  --success: #00A86B;
+  --success-bg: #E6F7F1;
+  --warning: #D97706;
+  --warning-bg: #FEF3C7;
+  --neutral-bg: #F1F4F7;
+  --white: #ffffff;
+  --bg: #F0F4F8;
+  --r: 12px;
+  --r-sm: 8px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  max-width: 430px;
+  margin: 0 auto;
+  overflow-x: hidden;
+}
+.screen { display: none; min-height: 100vh; flex-direction: column; }
+.screen.active { display: flex; }
+
+/* LOGIN */
+#screen-login { background: white; justify-content: space-between; }
+.login-top {
+  background: linear-gradient(160deg, #006B9F 0%, #0099D6 100%);
+  padding: 56px 32px 48px;
+  text-align: center;
+}
+.login-logo { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 32px; }
+.logo-circle { width: 44px; height: 44px; border: 3.5px solid rgba(255,255,255,0.9); border-bottom-color: transparent; border-radius: 50%; transform: rotate(-30deg); }
+.logo-text .brand { font-size: 18px; font-weight: 600; color: white; letter-spacing: 0.5px; }
+.logo-text .tagline { font-size: 10px; color: rgba(255,255,255,0.8); letter-spacing: 1px; text-transform: uppercase; }
+.login-welcome h1 { font-size: 26px; font-weight: 600; color: white; margin-bottom: 6px; }
+.login-welcome p { font-size: 14px; color: rgba(255,255,255,0.8); font-weight: 300; }
+.login-form { padding: 36px 28px 40px; flex: 1; }
+.login-form h2 { font-size: 18px; font-weight: 600; margin-bottom: 24px; }
+.field { margin-bottom: 18px; }
+.field label { display: block; font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 7px; }
+.field input, .field select {
+  width: 100%; padding: 13px 16px;
+  border: 1.5px solid var(--border); border-radius: var(--r-sm);
+  font-size: 15px; font-family: 'DM Sans', sans-serif;
+  color: var(--text); background: white; outline: none;
+  transition: border-color 0.2s; -webkit-appearance: none;
+}
+.field input:focus, .field select:focus { border-color: var(--blue); }
+.field select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B7A8D' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+.btn-primary { width: 100%; padding: 15px; background: var(--blue); color: white; border: none; border-radius: var(--r-sm); font-size: 15px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; margin-top: 8px; transition: background 0.2s, transform 0.1s; }
+.btn-primary:active { background: var(--blue-dark); transform: scale(0.98); }
+.login-footer { text-align: center; margin-top: 20px; font-size: 12px; color: var(--muted); }
+
+/* TOPBAR */
+.topbar { background: var(--blue-dark); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; position: sticky; top: 0; z-index: 10; }
+.topbar-left { display: flex; align-items: center; gap: 10px; }
+.topbar-circle { width: 26px; height: 26px; border: 2px solid rgba(255,255,255,0.8); border-bottom-color: transparent; border-radius: 50%; transform: rotate(-30deg); flex-shrink: 0; }
+.topbar-brand { color: white; font-size: 13px; font-weight: 600; }
+.topbar-unit { color: rgba(255,255,255,0.75); font-size: 11px; }
+.topbar-logout { color: rgba(255,255,255,0.7); font-size: 11px; cursor: pointer; padding: 4px 10px; border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; }
+
+/* CONTENT */
+.content { flex: 1; overflow-y: auto; padding-bottom: 80px; }
+
+/* HERO MINI */
+.hero-mini { background: linear-gradient(135deg, #006B9F 0%, #0099D6 100%); padding: 18px 18px 20px; }
+.hero-greeting { font-size: 11px; color: rgba(255,255,255,0.7); text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 2px; }
+.hero-name { font-size: 19px; font-weight: 600; color: white; margin-bottom: 2px; }
+.hero-project { font-size: 12px; color: rgba(255,255,255,0.75); margin-bottom: 12px; }
+.hero-chip { display: inline-block; background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.25); color: white; font-size: 11px; padding: 3px 10px; border-radius: 20px; }
+
+/* PROXIMA CUOTA CARD */
+.cuota-card { margin: 14px 14px 0; background: white; border-radius: var(--r); border: 1.5px solid var(--blue-light); padding: 16px; }
+.cuota-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 8px; }
+.cuota-row { display: flex; align-items: baseline; justify-content: space-between; }
+.cuota-monto { font-size: 28px; font-weight: 600; color: var(--blue-dark); }
+.cuota-fecha { font-size: 13px; color: var(--muted); font-weight: 400; }
+.cuota-badge { display: inline-flex; align-items: center; gap: 5px; margin-top: 8px; background: var(--warning-bg); color: var(--warning); font-size: 11px; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+.cuota-badge-dot { width: 6px; height: 6px; background: var(--warning); border-radius: 50%; }
+
+/* AHORRO CARD */
+.ahorro-card { margin: 10px 14px 0; background: white; border-radius: var(--r); border: 1px solid var(--border); padding: 16px; }
+.ahorro-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+.ahorro-label { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+.ahorro-pct { font-size: 13px; font-weight: 600; color: var(--blue); }
+.ahorro-bar { height: 8px; background: var(--border); border-radius: 4px; overflow: hidden; margin-bottom: 10px; }
+.ahorro-fill { height: 100%; background: linear-gradient(90deg, var(--blue-dark), var(--blue)); border-radius: 4px; transition: width 1s ease; }
+.ahorro-montos { display: flex; justify-content: space-between; align-items: baseline; }
+.ahorro-pagado { font-size: 13px; color: var(--success); font-weight: 500; }
+.ahorro-falta { font-size: 12px; color: var(--muted); }
+.ahorro-falta span { font-weight: 600; color: var(--text); }
+
+/* UPLOAD CARD */
+.upload-card { margin: 10px 14px 0; }
+.upload-btn-main {
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  width: 100%; padding: 16px;
+  background: var(--blue-dark); color: white;
+  border: none; border-radius: var(--r);
+  font-size: 15px; font-weight: 600;
+  font-family: 'DM Sans', sans-serif; cursor: pointer;
+  transition: background 0.2s, transform 0.1s;
+  box-shadow: 0 4px 14px rgba(0,107,159,0.25);
+}
+.upload-btn-main:active { background: #004F7A; transform: scale(0.98); }
+.toast { margin-top: 10px; background: var(--success-bg); border: 1px solid #A7E8CC; border-radius: var(--r-sm); padding: 12px 14px; font-size: 13px; color: #005C3C; line-height: 1.5; display: none; }
+.toast.show { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity:0; transform: translateY(4px); } to { opacity:1; transform: translateY(0); } }
+
+/* MOVIMIENTOS */
+.section { background: white; margin: 10px 14px 0; border-radius: var(--r); border: 1px solid var(--border); overflow: hidden; }
+.section-header { padding: 14px 16px 0; display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.section-title { font-size: 11px; font-weight: 600; color: var(--muted); text-transform: uppercase; letter-spacing: 0.6px; }
+.section-link { font-size: 12px; color: var(--blue); font-weight: 500; cursor: pointer; }
+.pay-row { display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; border-bottom: 1px solid var(--border); }
+.pay-row:last-child { border-bottom: none; }
+.pay-label { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 2px; }
+.pay-date { font-size: 11px; color: var(--muted); }
+.pay-amount { font-size: 14px; font-weight: 600; color: var(--text); margin-bottom: 4px; text-align: right; }
+.badge { display: inline-block; font-size: 10px; font-weight: 600; padding: 3px 9px; border-radius: 20px; letter-spacing: 0.3px; text-transform: uppercase; }
+.badge.confirmed { background: var(--success-bg); color: var(--success); }
+.badge.upcoming { background: var(--neutral-bg); color: var(--muted); }
+.badge.pending { background: var(--warning-bg); color: var(--warning); }
+
+/* PAGOS SCREEN */
+.pagos-summary { margin: 12px 14px 0; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.ps-card { background: white; border-radius: var(--r); border: 1px solid var(--border); padding: 14px; }
+.ps-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.4px; margin-bottom: 4px; }
+.ps-value { font-size: 18px; font-weight: 600; }
+.ps-value.green { color: var(--success); }
+.ps-value.orange { color: var(--warning); }
+
+/* DOCS */
+.doc-row { display: flex; align-items: center; justify-content: space-between; padding: 13px 16px; border-bottom: 1px solid var(--border); }
+.doc-row:last-child { border-bottom: none; }
+.doc-left { display: flex; align-items: center; gap: 12px; }
+.doc-icon { width: 36px; height: 36px; background: var(--blue-light); border-radius: var(--r-sm); display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.doc-name { font-size: 14px; font-weight: 500; color: var(--text); }
+.doc-size { font-size: 11px; color: var(--muted); margin-top: 1px; }
+.doc-dl { font-size: 12px; color: var(--blue); font-weight: 500; cursor: pointer; padding: 6px 12px; border: 1px solid var(--blue); border-radius: 20px; white-space: nowrap; }
+
+/* BOTTOM NAV */
+.bottom-nav { position: fixed; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 430px; background: white; border-top: 1px solid var(--border); display: flex; z-index: 20; padding-bottom: env(safe-area-inset-bottom); }
+.nav-item { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 10px 4px; cursor: pointer; gap: 4px; color: var(--muted); transition: color 0.15s; }
+.nav-item.active { color: var(--blue); }
+.nav-item svg { width: 20px; height: 20px; }
+.nav-label { font-size: 10px; font-weight: 500; }
+
+/* BACK BTN */
+.back-btn { cursor: pointer; color: white; margin-right: 6px; font-size: 20px; line-height: 1; padding: 2px 4px; }
+
+/* ENCUESTA OVERLAY */
+.overlay { display: none; position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,0.6); z-index: 100; align-items: flex-end; justify-content: center; }
+.overlay.show { display: flex; }
+.survey-sheet { background: white; border-radius: 20px 20px 0 0; padding: 24px 20px 48px; width: 100%; max-height: 90vh; overflow-y: auto; animation: slideUp 0.35s ease; }
+@keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+.survey-handle { width: 36px; height: 4px; background: var(--border); border-radius: 2px; margin: 0 auto 20px; }
+.survey-progress { display: flex; gap: 6px; margin-bottom: 20px; }
+.sp-dot { flex: 1; height: 3px; border-radius: 2px; background: var(--border); transition: background 0.3s; }
+.sp-dot.done { background: var(--blue); }
+.survey-title { font-size: 17px; font-weight: 600; color: var(--text); margin-bottom: 6px; }
+.survey-sub { font-size: 13px; color: var(--muted); margin-bottom: 16px; line-height: 1.55; }
+.survey-q { font-size: 14px; font-weight: 500; color: var(--text); margin-bottom: 10px; }
+.options { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.option-btn { padding: 11px 14px; border: 1.5px solid var(--border); border-radius: var(--r-sm); background: white; text-align: left; font-size: 13px; font-family: 'DM Sans', sans-serif; color: var(--text); cursor: pointer; transition: all 0.15s; line-height: 1.4; }
+.option-btn.selected { border-color: var(--blue); background: var(--blue-light); color: var(--blue-dark); font-weight: 500; }
+.survey-next { width: 100%; padding: 14px; background: var(--blue); color: white; border: none; border-radius: var(--r-sm); font-size: 15px; font-weight: 600; font-family: 'DM Sans', sans-serif; cursor: pointer; }
+.survey-next:active { background: var(--blue-dark); }
+
+/* GIFT BANNER */
+.gift-banner { position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%); width: calc(100% - 28px); max-width: 402px; background: #004F3C; color: white; border-radius: var(--r); padding: 14px 18px; font-size: 14px; font-weight: 500; text-align: center; z-index: 30; animation: fadeIn 0.3s ease; display: none; }
+</style>
+</head>
+<body>
+
+<!-- LOGIN -->
+<div id="screen-login" class="screen active">
+  <div class="login-top">
+    <div class="login-logo">
+      <div class="logo-circle"></div>
+      <div class="logo-text">
+        <div class="brand">COSAPI INMOBILIARIA</div>
+        <div class="tagline">Vive en confianza</div>
+      </div>
+    </div>
+    <div class="login-welcome">
+      <h1>Mi Portal</h1>
+      <p>Consulta tus pagos y gestiona tu departamento</p>
+    </div>
+  </div>
+  <div class="login-form">
+    <h2>Ingresa a tu cuenta</h2>
+    <div class="field">
+      <label>DNI</label>
+      <input type="tel" id="input-dni" placeholder="Ej: 45678901" maxlength="8">
+    </div>
+    <div class="field">
+      <label>Proyecto</label>
+      <select id="input-proyecto">
+        <option value="">Selecciona tu proyecto</option>
+        <option value="ativa">Ativa</option>
+        <option value="momen">Momen</option>
+        <option value="midgo">Midgo</option>
+        <option value="muvin">Muvin</option>
+        <option value="bosqo">Bosqo</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>N° de departamento</label>
+      <input type="text" id="input-dpto" placeholder="Ej: 402" style="text-transform:uppercase;">
+    </div>
+    <button class="btn-primary" onclick="doLogin()">Ingresar</button>
+    <div class="login-footer">¿Problemas para ingresar?<br><strong style="color:var(--blue)">contigo@cosapi.com.pe</strong></div>
+  </div>
+</div>
+
+<!-- DASHBOARD -->
+<div id="screen-dashboard" class="screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="topbar-circle"></div>
+      <div>
+        <div class="topbar-brand">Cosapi Inmobiliaria</div>
+        <div class="topbar-unit" id="tb-unit">—</div>
+      </div>
+    </div>
+    <div class="topbar-logout" onclick="doLogout()">Salir</div>
+  </div>
+  <div class="content">
+    <div class="hero-mini">
+      <div class="hero-greeting">Bienvenido</div>
+      <div class="hero-name" id="d-nombre">—</div>
+      <div class="hero-project" id="d-proyecto">—</div>
+      <span class="hero-chip" id="d-entrega">—</span>
+    </div>
+
+    <!-- Próxima cuota -->
+    <div class="cuota-card">
+      <div class="cuota-label">Próxima cuota</div>
+      <div class="cuota-row">
+        <div class="cuota-monto" id="d-cuota-monto">—</div>
+        <div class="cuota-fecha" id="d-cuota-fecha">—</div>
+      </div>
+      <div><span class="cuota-badge"><span class="cuota-badge-dot"></span><span id="d-dias">— días</span></span></div>
+    </div>
+
+    <!-- Ahorro / Progreso inicial -->
+    <div class="ahorro-card">
+      <div class="ahorro-header">
+        <div class="ahorro-label">Avance de tu inicial</div>
+        <div class="ahorro-pct" id="d-pct">—%</div>
+      </div>
+      <div class="ahorro-bar"><div class="ahorro-fill" id="d-bar" style="width:0%"></div></div>
+      <div class="ahorro-montos">
+        <div class="ahorro-pagado" id="d-pagado">—</div>
+        <div class="ahorro-falta">Falta: <span id="d-falta">—</span></div>
+      </div>
+    </div>
+
+    <!-- Subir voucher -->
+    <div class="upload-card">
+      <button class="upload-btn-main" onclick="showToast('toast-home')">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2v10M5.5 5.5L9 2l3.5 3.5M3 14h12" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Subir constancia de pago
+      </button>
+      <div class="toast" id="toast-home">✅ Constancia recibida para <strong id="toast-dpto-home">—</strong>. Confirmaremos tu pago en los próximos <strong>3 días hábiles</strong>.</div>
+    </div>
+
+    <!-- Últimos movimientos -->
+    <div class="section" style="margin-bottom:14px;">
+      <div class="section-header">
+        <div class="section-title">Últimos movimientos</div>
+        <div class="section-link" onclick="showTab('pagos')">Ver todos</div>
+      </div>
+      <div id="d-movimientos"></div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="showTab('inicio')" id="nav-inicio">
+      <svg viewBox="0 0 20 20" fill="none"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 18v-6h6v6" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+      <span class="nav-label">Inicio</span>
+    </div>
+    <div class="nav-item" onclick="showTab('pagos')" id="nav-pagos">
+      <svg viewBox="0 0 20 20" fill="none"><rect x="2" y="5" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2 9h16" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="13" r="1" fill="currentColor"/></svg>
+      <span class="nav-label">Pagos</span>
+    </div>
+    <div class="nav-item" onclick="showTab('docs')" id="nav-docs">
+      <svg viewBox="0 0 20 20" fill="none"><path d="M5 3h7l4 4v11a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 3v4h4M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+      <span class="nav-label">Documentos</span>
+    </div>
+  </div>
+</div>
+
+<!-- PAGOS -->
+<div id="screen-pagos" class="screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="back-btn" onclick="showTab('inicio')">‹</div>
+      <div>
+        <div class="topbar-brand">Mis Pagos</div>
+        <div class="topbar-unit" id="p-unit">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="pagos-summary">
+      <div class="ps-card"><div class="ps-label">Total pagado</div><div class="ps-value green" id="p-pagado">—</div></div>
+      <div class="ps-card"><div class="ps-label">Por pagar</div><div class="ps-value orange" id="p-falta">—</div></div>
+    </div>
+    <div class="section" style="margin-top:12px;">
+      <div class="section-header" style="padding-bottom:8px;"><div class="section-title">Cronograma de cuotas</div></div>
+      <div id="p-lista"></div>
+    </div>
+    <div style="margin:10px 14px 14px;">
+      <button class="upload-btn-main" onclick="showToast('toast-pagos')">
+        <svg width="18" height="18" viewBox="0 0 18 18" fill="none"><path d="M9 2v10M5.5 5.5L9 2l3.5 3.5M3 14h12" stroke="white" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Subir constancia de pago
+      </button>
+      <div class="toast" id="toast-pagos">✅ Constancia recibida. Confirmaremos tu pago en los próximos <strong>3 días hábiles</strong>.</div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="showTab('inicio')"><svg viewBox="0 0 20 20" fill="none"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 18v-6h6v6" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="nav-label">Inicio</span></div>
+    <div class="nav-item active" onclick="showTab('pagos')"><svg viewBox="0 0 20 20" fill="none"><rect x="2" y="5" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2 9h16" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="13" r="1" fill="currentColor"/></svg><span class="nav-label">Pagos</span></div>
+    <div class="nav-item" onclick="showTab('docs')"><svg viewBox="0 0 20 20" fill="none"><path d="M5 3h7l4 4v11a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 3v4h4M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span class="nav-label">Documentos</span></div>
+  </div>
+</div>
+
+<!-- DOCS -->
+<div id="screen-docs" class="screen">
+  <div class="topbar">
+    <div class="topbar-left">
+      <div class="back-btn" onclick="showTab('inicio')">‹</div>
+      <div>
+        <div class="topbar-brand">Mis Documentos</div>
+        <div class="topbar-unit" id="doc-unit">—</div>
+      </div>
+    </div>
+  </div>
+  <div class="content">
+    <div class="section" style="margin-top:12px;">
+      <div class="section-header" style="padding-bottom:4px;"><div class="section-title">Boletas de pago</div></div>
+      <div class="doc-row">
+        <div class="doc-left"><div class="doc-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 2h7l3 3v9a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="#0099D6" stroke-width="1.3"/><path d="M10 2v3h3" stroke="#0099D6" stroke-width="1.3" stroke-linecap="round"/></svg></div><div><div class="doc-name">Boleta marzo 2025</div><div class="doc-size">PDF · 124 KB</div></div></div>
+        <div class="doc-dl">Descargar</div>
+      </div>
+      <div class="doc-row">
+        <div class="doc-left"><div class="doc-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 2h7l3 3v9a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="#0099D6" stroke-width="1.3"/><path d="M10 2v3h3" stroke="#0099D6" stroke-width="1.3" stroke-linecap="round"/></svg></div><div><div class="doc-name">Boleta febrero 2025</div><div class="doc-size">PDF · 118 KB</div></div></div>
+        <div class="doc-dl">Descargar</div>
+      </div>
+      <div class="doc-row">
+        <div class="doc-left"><div class="doc-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 2h7l3 3v9a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="#0099D6" stroke-width="1.3"/><path d="M10 2v3h3" stroke="#0099D6" stroke-width="1.3" stroke-linecap="round"/></svg></div><div><div class="doc-name">Boleta enero 2025</div><div class="doc-size">PDF · 121 KB</div></div></div>
+        <div class="doc-dl">Descargar</div>
+      </div>
+    </div>
+    <div class="section" style="margin-top:10px; margin-bottom:14px;">
+      <div class="section-header" style="padding-bottom:4px;"><div class="section-title">Contrato y proforma</div></div>
+      <div class="doc-row">
+        <div class="doc-left"><div class="doc-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 2h7l3 3v9a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="#006B9F" stroke-width="1.3"/><path d="M10 2v3h3" stroke="#006B9F" stroke-width="1.3" stroke-linecap="round"/></svg></div><div><div class="doc-name">Contrato de compraventa</div><div class="doc-size">PDF · 2.1 MB</div></div></div>
+        <div class="doc-dl">Descargar</div>
+      </div>
+      <div class="doc-row">
+        <div class="doc-left"><div class="doc-icon"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 2h7l3 3v9a1 1 0 01-1 1H3a1 1 0 01-1-1V3a1 1 0 011-1z" stroke="#006B9F" stroke-width="1.3"/><path d="M10 2v3h3" stroke="#006B9F" stroke-width="1.3" stroke-linecap="round"/></svg></div><div><div class="doc-name">Proforma de pagos</div><div class="doc-size">PDF · 340 KB</div></div></div>
+        <div class="doc-dl">Descargar</div>
+      </div>
+    </div>
+  </div>
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="showTab('inicio')"><svg viewBox="0 0 20 20" fill="none"><path d="M3 9.5L10 3l7 6.5V17a1 1 0 01-1 1H4a1 1 0 01-1-1V9.5z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M7 18v-6h6v6" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span class="nav-label">Inicio</span></div>
+    <div class="nav-item" onclick="showTab('pagos')"><svg viewBox="0 0 20 20" fill="none"><rect x="2" y="5" width="16" height="12" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M2 9h16" stroke="currentColor" stroke-width="1.5"/><circle cx="6" cy="13" r="1" fill="currentColor"/></svg><span class="nav-label">Pagos</span></div>
+    <div class="nav-item active" onclick="showTab('docs')"><svg viewBox="0 0 20 20" fill="none"><path d="M5 3h7l4 4v11a1 1 0 01-1 1H5a1 1 0 01-1-1V4a1 1 0 011-1z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12 3v4h4M7 10h6M7 13h4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span class="nav-label">Documentos</span></div>
+  </div>
+</div>
+
+<!-- ENCUESTA -->
+<div class="overlay" id="survey-overlay">
+  <div class="survey-sheet">
+    <div class="survey-handle"></div>
+    <div id="s1">
+      <div class="survey-progress"><div class="sp-dot done"></div><div class="sp-dot"></div><div class="sp-dot"></div></div>
+      <div class="survey-title">¿Qué te pareció el portal?</div>
+      <div class="survey-sub">Estamos desarrollando esto para ti. Tu opinión define lo que construimos. Completa la encuesta y entra al <strong>sorteo de una gift card.</strong></div>
+      <div class="survey-q">¿Usarías este portal para gestionar tus pagos?</div>
+      <div class="options" id="opts1">
+        <button class="option-btn" onclick="sel(this,'opts1')">Sí, lo usaría siempre</button>
+        <button class="option-btn" onclick="sel(this,'opts1')">Sí, para consultas puntuales</button>
+        <button class="option-btn" onclick="sel(this,'opts1')">Tal vez, necesito probarlo más</button>
+        <button class="option-btn" onclick="sel(this,'opts1')">Prefiero enviarlo por correo a mi vendedor/analista</button>
+      </div>
+      <button class="survey-next" onclick="goStep(2)">Continuar →</button>
+    </div>
+    <div id="s2" style="display:none">
+      <div class="survey-progress"><div class="sp-dot done"></div><div class="sp-dot done"></div><div class="sp-dot"></div></div>
+      <div class="survey-title">¿Te da más tranquilidad?</div>
+      <div class="survey-sub">Comparado con mandar el voucher por correo y esperar validación.</div>
+      <div class="survey-q">Ver la validación de tu pago aquí, ¿te genera más confianza que esperar confirmación por correo?</div>
+      <div class="options" id="opts2">
+        <button class="option-btn" onclick="sel(this,'opts2')">Sí, mucho más tranquilidad</button>
+        <button class="option-btn" onclick="sel(this,'opts2')">Más o menos igual</button>
+        <button class="option-btn" onclick="sel(this,'opts2')">Prefiero confirmación por correo</button>
+      </div>
+      <button class="survey-next" onclick="goStep(3)">Continuar →</button>
+    </div>
+    <div id="s3" style="display:none">
+      <div class="survey-progress"><div class="sp-dot done"></div><div class="sp-dot done"></div><div class="sp-dot done"></div></div>
+      <div class="survey-title">¿Para qué lo usarías más?</div>
+      <div class="survey-sub">Selecciona tu opción principal.</div>
+      <div class="survey-q">¿Qué te traería de vuelta al portal?</div>
+      <div class="options" id="opts3">
+        <button class="option-btn" onclick="sel(this,'opts3')">Ver si mi pago fue confirmado</button>
+        <button class="option-btn" onclick="sel(this,'opts3')">Subir mi voucher fácilmente</button>
+        <button class="option-btn" onclick="sel(this,'opts3')">Ver cuánto me falta pagar</button>
+        <button class="option-btn" onclick="sel(this,'opts3')">Descargar mis boletas</button>
+        <button class="option-btn" onclick="sel(this,'opts3')">Saber cuándo vence mi próxima cuota</button>
+        <button class="option-btn" onclick="sel(this,'opts3')">Ver el avance de obra de mi proyecto</button>
+      </div>
+      <div style="margin-bottom:16px;">
+        <div class="survey-q" style="margin-bottom:8px;">Para el sorteo, ¿cuál es tu nombre y apellido?</div>
+        <input type="text" id="input-nombre-sorteo" placeholder="Ej: Carlos Mendoza" style="width:100%;padding:12px 14px;border:1.5px solid var(--border);border-radius:var(--r-sm);font-size:14px;font-family:'DM Sans',sans-serif;color:var(--text);outline:none;">
+      </div>
+      <button class="survey-next" onclick="finishSurvey()">Finalizar y participar 🎁</button>
+    </div>
+  </div>
+</div>
+
+<!-- GIFT BANNER -->
+<div class="gift-banner" id="gift-banner">🎁 ¡Gracias! Ya estás participando en el sorteo de la gift card.</div>
+
+<!-- GOOGLE SHEETS HIDDEN FORM -->
+<!-- 
+  INSTRUCCIONES PARA CONECTAR GOOGLE SHEETS:
+  1. Crea un Google Form con estas preguntas:
+     - DNI (texto corto)
+     - Proyecto (texto corto)
+     - Departamento (texto corto)
+     - Pregunta 1: ¿Usarías este portal? (opción múltiple)
+     - Pregunta 2: ¿Te da más tranquilidad? (opción múltiple)
+     - Pregunta 3: ¿Para qué lo usarías? (opción múltiple)
+  2. Copia el "formResponse" URL de tu Google Form
+  3. Reemplaza FORM_ID en la función submitToSheets() con tu ID
+  4. Copia los entry.XXXXXXXXX de cada pregunta y reemplázalos
+-->
+
+<script>
+const proyectos = {
+  ativa: { nombre:'Ativa', entrega:'Jun 2026 (F1) · Dic 2026 (F2-F3)', precio:450000, pagadas:4, total:12 },
+  momen: { nombre:'Momen', entrega:'Agosto 2026', precio:350000, pagadas:3, total:12 },
+  midgo: { nombre:'Midgo', entrega:'Abril 2027', precio:380000, pagadas:2, total:12 },
+  muvin: { nombre:'Muvin', entrega:'Entrega inmediata', precio:400000, pagadas:12, total:12 },
+  bosqo: { nombre:'Bosqo', entrega:'Julio 2027', precio:445000, pagadas:1, total:12 },
+};
+
+const MESES = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
+let U = null;
+const answers = { q1:'', q2:'', q3:'' };
+
+function fmtSoles(n) {
+  return 'S/ ' + Math.round(n).toLocaleString('es-PE');
+}
+
+function doLogin() {
+  const dni = document.getElementById('input-dni').value.trim();
+  const proy = document.getElementById('input-proyecto').value;
+  const dpto = document.getElementById('input-dpto').value.trim().toUpperCase();
+  if (!dni || dni.length < 7) { alert('Ingresa tu DNI válido'); return; }
+  if (!proy) { alert('Selecciona tu proyecto'); return; }
+  if (!dpto) { alert('Ingresa tu número de departamento'); return; }
+
+  const p = proyectos[proy];
+  const tipoCambio = 3.72;
+  const precioSoles = p.precio * tipoCambio;
+  const pctInicial = 0.15;
+  const inicial = precioSoles * pctInicial;
+  const cuota = inicial / p.total;
+  const pagado = cuota * p.pagadas;
+  const falta = inicial - pagado;
+  const pct = Math.round((p.pagadas / p.total) * 100);
+
+  const hoy = new Date();
+  const proxMes = new Date(hoy); proxMes.setMonth(proxMes.getMonth() + 1);
+  const diasRestantes = Math.round((proxMes - hoy) / (1000 * 60 * 60 * 24));
+
+  U = { dni, dpto, proy, proyNombre: p.nombre, entrega: p.entrega, precioSoles, inicial, cuota, pagado, falta, pct, pagadas: p.pagadas, total: p.total, diasRestantes };
+
+  // Poblar dashboard
+  document.getElementById('tb-unit').textContent = 'Dpto. ' + dpto + ' — ' + p.nombre;
+  document.getElementById('d-nombre').textContent = 'Carlos Mendoza';
+  document.getElementById('d-proyecto').textContent = 'Proyecto ' + p.nombre;
+  document.getElementById('d-entrega').textContent = 'Entrega: ' + p.entrega;
+  document.getElementById('d-cuota-monto').textContent = fmtSoles(cuota);
+  document.getElementById('d-cuota-fecha').textContent = '15 ' + MESES[proxMes.getMonth()];
+  document.getElementById('d-dias').textContent = 'Vence en ' + diasRestantes + ' días';
+  document.getElementById('d-pct').textContent = pct + '%';
+  setTimeout(() => { document.getElementById('d-bar').style.width = pct + '%'; }, 100);
+  document.getElementById('d-pagado').textContent = fmtSoles(pagado) + ' pagados';
+  document.getElementById('d-falta').textContent = fmtSoles(falta);
+  document.getElementById('toast-dpto-home').textContent = 'Dpto. ' + dpto;
+
+  // Movimientos
+  const movs = [];
+  for (let i = p.pagadas; i >= Math.max(1, p.pagadas - 2); i--) {
+    const d = new Date(hoy); d.setMonth(d.getMonth() - (p.pagadas - i));
+    movs.push({ label:'Cuota ' + i + '/' + p.total, fecha: d.getDate() + ' ' + MESES[d.getMonth()] + ' ' + d.getFullYear(), monto: cuota, estado:'confirmed' });
+  }
+  if (p.pagadas < p.total) movs.unshift({ label:'Cuota ' + (p.pagadas+1) + '/' + p.total, fecha:'15 ' + MESES[proxMes.getMonth()] + ' ' + proxMes.getFullYear(), monto: cuota, estado:'upcoming' });
+  document.getElementById('d-movimientos').innerHTML = movs.slice(0,4).map(m => `
+    <div class="pay-row">
+      <div><div class="pay-label">${m.label}</div><div class="pay-date">${m.fecha}</div></div>
+      <div><div class="pay-amount">${fmtSoles(m.monto)}</div><span class="badge ${m.estado}">${m.estado==='confirmed'?'Confirmado':'Próxima'}</span></div>
+    </div>`).join('');
+
+  // Pagos pantalla
+  document.getElementById('p-unit').textContent = 'Dpto. ' + dpto + ' — ' + p.nombre;
+  document.getElementById('p-pagado').textContent = fmtSoles(pagado);
+  document.getElementById('p-falta').textContent = fmtSoles(falta);
+  const allPayments = [];
+  for (let i = 1; i <= p.total; i++) {
+    let estado, fecha;
+    if (i <= p.pagadas) { const d = new Date(hoy); d.setMonth(d.getMonth()-(p.pagadas-i)); estado='confirmed'; fecha=d.getDate()+' '+MESES[d.getMonth()]+' '+d.getFullYear(); }
+    else { const d = new Date(hoy); d.setMonth(d.getMonth()+(i-p.pagadas)); estado='upcoming'; fecha='15 '+MESES[d.getMonth()]+' '+d.getFullYear(); }
+    allPayments.push({ label:'Cuota '+i+'/'+p.total, fecha, monto:cuota, estado });
+  }
+  document.getElementById('p-lista').innerHTML = allPayments.map(m => `
+    <div class="pay-row">
+      <div><div class="pay-label">${m.label}</div><div class="pay-date">${m.fecha}</div></div>
+      <div><div class="pay-amount">${fmtSoles(m.monto)}</div><span class="badge ${m.estado}">${m.estado==='confirmed'?'Confirmado':'Pendiente'}</span></div>
+    </div>`).join('');
+
+  // Docs
+  document.getElementById('doc-unit').textContent = 'Dpto. ' + dpto + ' — ' + p.nombre;
+
+  // Cambiar pantalla
+  document.getElementById('screen-login').classList.remove('active');
+  document.getElementById('screen-dashboard').classList.add('active');
+
+  // Reset progreso de navegación
+  visited.clear();
+  visited.add('inicio');
+  checkSurveyTrigger();
+}
+
+function doLogout() {
+  document.getElementById('screen-dashboard').classList.remove('active');
+  document.getElementById('screen-login').classList.add('active');
+  ['input-dni','input-dpto'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('input-proyecto').value = '';
+  document.getElementById('toast-home').classList.remove('show');
+}
+
+const visited = new Set();
+let surveyShown = false;
+
+function checkSurveyTrigger() {
+  if (surveyShown) return;
+  if (visited.has('inicio') && visited.has('pagos') && visited.has('docs')) {
+    surveyShown = true;
+    setTimeout(() => document.getElementById('survey-overlay').classList.add('show'), 3000);
+  }
+}
+
+function showTab(tab) {
+  const map = { inicio:'dashboard', pagos:'pagos', docs:'docs' };
+  ['dashboard','pagos','docs'].forEach(s => {
+    document.getElementById('screen-'+s).classList.toggle('active', s === (map[tab]||tab));
+  });
+  visited.add(tab);
+  checkSurveyTrigger();
+}
+
+function showToast(id) {
+  const t = document.getElementById(id);
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 5000);
+}
+
+function sel(btn, groupId) {
+  document.getElementById(groupId).querySelectorAll('.option-btn').forEach(b => b.classList.remove('selected'));
+  btn.classList.add('selected');
+  if (groupId === 'opts1') answers.q1 = btn.textContent;
+  if (groupId === 'opts2') answers.q2 = btn.textContent;
+  if (groupId === 'opts3') answers.q3 = btn.textContent;
+}
+
+function goStep(n) {
+  document.getElementById('s'+(n-1)).style.display = 'none';
+  document.getElementById('s'+n).style.display = 'block';
+}
+
+function finishSurvey() {
+  const sel3 = document.querySelector('#opts3 .option-btn.selected');
+  if (!sel3) { alert('Selecciona una opción'); return; }
+  answers.q3 = sel3.textContent.trim();
+  const nombreInput = document.getElementById('input-nombre-sorteo');
+  answers.nombre = nombreInput ? nombreInput.value.trim() : '';
+  if (!answers.nombre) { alert('Ingresa tu nombre para participar en el sorteo'); return; }
+  submitToSheets();
+  document.getElementById('survey-overlay').classList.remove('show');
+  const banner = document.getElementById('gift-banner');
+  banner.style.display = 'block';
+  setTimeout(() => { banner.style.display = 'none'; }, 4000);
+}
+
+function submitToSheets() {
+  if (!U) return;
+  /*
+  ══════════════════════════════════════════════════
+  CÓMO CONECTAR TU GOOGLE SHEET EN 5 PASOS:
+
+  1. Ve a forms.google.com y crea un formulario nuevo
+  2. Agrega estas preguntas (texto corto / opción múltiple):
+     - DNI
+     - Proyecto  
+     - Departamento
+     - ¿Usarías este portal?
+     - ¿Te da más tranquilidad?
+     - ¿Para qué lo usarías?
+  3. Haz clic en "..." → "Obtener link previamente rellenado"
+  4. Llena el form y copia la URL — verás entry.XXXXXXXXX para cada campo
+  5. Reemplaza FORM_ID y los entry.XXXXXXXXX abajo con los tuyos
+  ══════════════════════════════════════════════════
+  */
+  const FORM_ID = 'TU_FORM_ID_AQUI'; // ← reemplazar
+  const data = new FormData();
+  data.append('entry.1111111111', U.dni);        // ← reemplazar entry
+  data.append('entry.2222222222', U.proyNombre); // ← reemplazar entry
+  data.append('entry.3333333333', U.dpto);       // ← reemplazar entry
+  data.append('entry.4444444444', answers.q1);   // ← reemplazar entry
+  data.append('entry.5555555555', answers.q2);   // ← reemplazar entry
+  data.append('entry.6666666666', answers.q3);   // ← reemplazar entry
+
+  fetch('https://docs.google.com/forms/d/' + FORM_ID + '/formResponse', {
+    method: 'POST', body: data, mode: 'no-cors'
+  }).catch(() => {}); // no-cors = no hay respuesta pero sí guarda
+}
+</script>
+</body>
+</html>
